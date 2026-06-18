@@ -3,26 +3,24 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* Get Start Example
 
-   This example code is in the Public Domain (or CC0 licensed, at your option.)
-
-   Unless required by applicable law or agreed to in writing, this
-   software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
-   CONDITIONS OF ANY KIND, either express or implied.
-*/
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include <unistd.h>
 
 #include "nvs_flash.h"
-
 #include "esp_mac.h"
 #include "esp_log.h"
 #include "esp_wifi.h"
 #include "esp_netif.h"
 #include "esp_now.h"
+
+// =======================================================
+// THÊM 2 THƯ VIỆN NÀY ĐỂ QUẢN LÝ SERIAL (UART) VÀ NGỦ SÂU
+#include "driver/uart.h"
+#include "esp_sleep.h"
+// =======================================================
 
 #define CONFIG_LESS_INTERFERENCE_CHANNEL   11
 
@@ -38,7 +36,7 @@
 
 #define CONFIG_ESP_NOW_PHYMODE           WIFI_PHY_MODE_HT40
 #define CONFIG_ESP_NOW_RATE             WIFI_PHY_RATE_MCS0_LGI
-#define CONFIG_SEND_FREQUENCY               100
+#define CONFIG_SEND_FREQUENCY               120
 
 #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
 #define ESP_IF_WIFI_STA ESP_MAC_WIFI_STA
@@ -143,10 +141,6 @@ void app_main()
      */
     wifi_init();
 
-    /**
-     * @brief Initialize ESP-NOW
-     *        ESP-NOW protocol see: https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/network/esp_now.html
-     */
     esp_now_peer_info_t peer = {
         .channel   = CONFIG_LESS_INTERFERENCE_CHANNEL,
         .ifidx     = WIFI_IF_STA,
@@ -155,16 +149,45 @@ void app_main()
     };
     wifi_esp_now_init(peer);
 
+    ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));
+
+    // =======================================================
+    // CÀI ĐẶT UART0 (ĐỌC DỮ LIỆU TỪ CỔNG USB JETSON NANO)
+    // =======================================================
+    uart_driver_install(UART_NUM_0, 256, 0, 0, NULL, 0);
+
     ESP_LOGI(TAG, "================ CSI SEND ================");
     ESP_LOGI(TAG, "wifi_channel: %d, send_frequency: %d, mac: " MACSTR,
              CONFIG_LESS_INTERFERENCE_CHANNEL, CONFIG_SEND_FREQUENCY, MAC2STR(CONFIG_CSI_SEND_MAC));
 
     for (uint32_t count = 0; ; ++count) {
-        esp_err_t ret = esp_now_send(peer.peer_addr, (const uint8_t *)&count, sizeof(count));
+        
+        // =======================================================
+        // LẮNG NGHE LỆNH 'Z' MÀ KHÔNG LÀM CHẬM QUÁ TRÌNH PHÁT CSI
+        // =======================================================
+        uint8_t incomingByte = 0;
+        // Đọc không chờ (timeout = 0 ticks). Có chữ thì đọc, không có thì bỏ qua ngay.
+        int len = uart_read_bytes(UART_NUM_0, &incomingByte, 1, 0);
+        
+        if (len > 0 && incomingByte == 'Z') {
+            ESP_LOGI(TAG, "Nhan duoc lenh Z tu Jetson! ESP32 TX dang di vao Deep Sleep...");
+            
+            // BẮN PHẢN HỒI LẠI JETSON NANO (Gửi chữ "SLEEP_ACK")
+            const char* ack_msg = "SLEEP_ACK\n";
+            uart_write_bytes(UART_NUM_0, ack_msg, strlen(ack_msg));
+            
+            vTaskDelay(100 / portTICK_PERIOD_MS); // Chờ 100ms để đảm bảo Jetson kịp nhận chữ
+            
+            esp_wifi_stop(); // Tắt mạch Wi-Fi an toàn
+            esp_deep_sleep_start(); // Ngắt điện hoàn toàn, đi ngủ sâu!
+        }
+        // =======================================================
+
+        ret = esp_now_send(peer.peer_addr, (const uint8_t *)&count, sizeof(count));
         if (ret != ESP_OK) {
             ESP_LOGW(TAG, "free_heap: %ld <%s> ESP-NOW send error", esp_get_free_heap_size(), esp_err_to_name(ret));
         }
 
-        usleep(1000 * 1000 / CONFIG_SEND_FREQUENCY);
+        vTaskDelay(8 / portTICK_PERIOD_MS);
     }
 }

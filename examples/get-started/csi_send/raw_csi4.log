@@ -1,0 +1,94 @@
+Executing action: monitor
+Running idf_monitor in directory C:\Espressif\frameworks\esp-idf-v5.3.1\examples\get-started\csi\esp-csi\examples\get-started\csi_send
+Executing "C:\Espressif\python_env\idf5.3_py3.11_env\Scripts\python.exe C:\Espressif\frameworks\esp-idf-v5.3.1\tools/idf_monitor.py -p COM13 -b 921600 --toolchain-prefix xtensa-esp32s3-elf- --target esp32s3 --revision 0 C:\Espressif\frameworks\esp-idf-v5.3.1\examples\get-started\csi\esp-csi\examples\get-started\csi_send\build\csi_send.elf --force-color -m 'C:\Espressif\python_env\idf5.3_py3.11_env\Scripts\python.exe' 'C:\Espressif\frameworks\esp-idf-v5.3.1\tools\idf.py' '-p' 'COM13'"...
+W (281) phy_init: saving new calibration data because of ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0xb (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4037aad6
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2810,len:0x178c
+load:0x403c8700,len:0x4
+load:0x403c8704,len:0xcc4
+load:0x403cb700,len:0x2db0
+entry 0x403c8918
+I (26) boot: ESP-IDF v5.3.1-dirty 2nd stage bootloader
+I (27) boot: compile time Jun 11 2026 22:36:08
+I (27) boot: Multicore bootloader
+I (27) boot: chip revision: v0.2
+I (27) boot.esp32s3: Boot SPI Speed : 80MHz
+I (28) boot.esp32s3: SPI Mode       : DIO
+I (29) boot.esp32s3: SPI Flash Size : 2MB
+I (29) boot: Enabling RNG early entropy source...
+I (30) boot: Partition Table:
+I (30) boot: ## Label            Usage          Type ST Offset   Length
+I (31) boot:  0 nvs              WiFi data        01 02 0000b000 00006000
+I (32) boot:  1 phy_init         RF data          01 01 00011000 00001000
+I (33) boot:  2 factory          factory app      00 00 00020000 00100000
+I (34) boot: End of partition table
+I (35) esp_image: segment 0: paddr=00020020 vaddr=3c080020 size=1facch (129740) map
+I (59) esp_image: segment 1: paddr=0003faf4 vaddr=3fc99400 size=00524h (  1316) load
+I (60) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=7e8ach (518316) map
+I (153) esp_image: segment 3: paddr=000be8d4 vaddr=3fc99924 size=04444h ( 17476) load
+I (157) esp_image: segment 4: paddr=000c2d20 vaddr=40374000 size=1534ch ( 86860) load
+I (185) boot: Loaded app from partition at offset 0x20000
+I (186) boot: Disabling RNG early entropy source...
+I (187) cpu_start: Multicore app
+I (196) cpu_start: Pro cpu start user code
+I (196) cpu_start: cpu freq: 160000000 Hz
+I (197) app_init: Application information:
+I (197) app_init: Project name:     csi_send
+I (197) app_init: App version:      8633d67-dirty
+I (198) app_init: Compile time:     Jun 11 2026 22:35:54
+I (199) app_init: ELF file SHA256:  9d1fae42e...
+I (199) app_init: ESP-IDF:          v5.3.1-dirty
+I (200) efuse_init: Min chip rev:     v0.0
+I (201) efuse_init: Max chip rev:     v0.99 
+I (201) efuse_init: Chip rev:         v0.2
+I (202) heap_init: Initializing. RAM available for dynamic allocation:
+I (203) heap_init: At 3FCA1950 len 00047DC0 (287 KiB): RAM
+I (204) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (204) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (205) heap_init: At 600FE100 len 00001EE8 (7 KiB): RTCRAM
+I (207) spi_flash: detected chip: boya
+I (207) spi_flash: flash io: dio
+W (207) spi_flash: Detected size(16384k) larger than the size in the binary image header(2048k). Using the size in the binary image header.
+I (209) sleep: Configure to isolate all GPIO pins in sleep state
+I (210) sleep: Enable automatic switching of GPIO sleep configuration
+I (211) main_task: Started on CPU0
+I (212) main_task: Calling app_main()
+I (220) pp: pp rom version: e7ae62f
+I (221) net80211: net80211 rom version: e7ae62f
+I (223) wifi:wifi driver task: 3fcab764, prio:23, stack:6656, core=0
+I (227) wifi:wifi firmware version: ccaebfa
+I (227) wifi:wifi certification version: v7.0
+I (227) wifi:config NVS flash: enabled
+I (228) wifi:config nano formating: disabled
+I (228) wifi:Init data frame dynamic rx buffer num: 32
+I (229) wifi:Init static rx mgmt buffer num: 5
+I (229) wifi:Init management short buffer num: 32
+I (229) wifi:Init dynamic tx buffer num: 128
+I (230) wifi:Init static tx FG buffer num: 2
+I (231) wifi:Init static rx buffer size: 2212
+I (231) wifi:Init static rx buffer num: 10
+I (231) wifi:Init dynamic rx buffer num: 32
+I (233) wifi_init: rx ba win: 6
+I (233) wifi_init: accept mbox: 6
+I (233) wifi_init: tcpip mbox: 32
+I (233) wifi_init: udp mbox: 6
+I (234) wifi_init: tcp mbox: 6
+I (234) wifi_init: tcp tx win: 5760
+I (235) wifi_init: tcp rx win: 5760
+I (235) wifi_init: tcp mss: 1440
+I (236) wifi_init: WiFi IRAM OP enabled
+I (236) wifi_init: WiFi RX IRAM OP enabled
+I (238) phy_init: phy_version 680,a6008b2,Jun  4 2024,16:41:10
+W (275) phy_init: saving new calibration data because of checksum failure, mode(0)
+I (286) wifi:mode : sta (14:c1:9f:39:31:4c)
+I (287) wifi:enable tsf
+I (288) wifi:Set ps type: 0, coexist: 0
+
+I (290) wifi:enable tsf
+I (292) ESPNOW: espnow [version: 1.0] init
+I (292) csi_send: ================ CSI SEND ================
+I (293) csi_send: wifi_channel: 11, send_frequency: 100, mac: 1a:00:00:00:00:00

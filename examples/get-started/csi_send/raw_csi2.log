@@ -1,0 +1,6 @@
+Executing action: monitor
+Serial port COM9
+Connecting...
+COM9 failed to connect: Write timeout
+Serial port COM6
+Connecting...

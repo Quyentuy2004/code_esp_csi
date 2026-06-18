@@ -3,14 +3,8 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* Get recv router csi
+/* Get recv router csi */
 
-   This example code is in the Public Domain (or CC0 licensed, at your option.)
-
-   Unless required by applicable law or agreed to in writing, this
-   software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
-   CONDITIONS OF ANY KIND, either express or implied.
-*/
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -34,6 +28,12 @@
 
 #include "protocol_examples_common.h"
 #include "esp_csi_gain_ctrl.h"
+
+// ==========================================
+// THÊM THƯ VIỆN QUẢN LÝ NGUỒN VÀ SERIAL
+#include "driver/uart.h"
+#include "esp_sleep.h"
+// ==========================================
 
 #define CONFIG_SEND_FREQUENCY      100
 #if CONFIG_IDF_TARGET_ESP32C5 || CONFIG_IDF_TARGET_ESP32C61
@@ -81,7 +81,6 @@ static void wifi_csi_rx_cb(void *ctx, wifi_csi_info_t *info)
 #endif
     }
     esp_csi_gain_ctrl_get_gain_compensation(&compensate_gain, agc_gain, fft_gain);
-    ESP_LOGD(TAG, "compensate_gain %f, agc_gain %d, fft_gain %d", compensate_gain, agc_gain, fft_gain);
 #endif
 
 #if CONFIG_IDF_TARGET_ESP32C5 || CONFIG_IDF_TARGET_ESP32C6 || CONFIG_IDF_TARGET_ESP32C61
@@ -127,9 +126,6 @@ static void wifi_csi_rx_cb(void *ctx, wifi_csi_info_t *info)
 
 static void wifi_csi_init()
 {
-    /**
-     * @brief In order to ensure the compatibility of routers, only LLTF sub-carriers are selected.
-     */
 #if CONFIG_IDF_TARGET_ESP32C5 || CONFIG_IDF_TARGET_ESP32C61
     wifi_csi_config_t csi_config = {
         .enable                   = true,
@@ -209,13 +205,40 @@ void app_main()
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
 
-    /**
-     * @brief This helper function configures Wi-Fi, as selected in menuconfig.
-     *        Read "Establishing Wi-Fi Connection" section in esp-idf/examples/protocols/README.md
-     *        for more information about this function.
-     */
     ESP_ERROR_CHECK(example_connect());
 
     wifi_csi_init();
     wifi_ping_router_start();
+
+    // =========================================================
+    // CÀI ĐẶT UART ĐỂ LẮNG NGHE LỆNH TỪ JETSON NANO
+    // =========================================================
+    // Khởi tạo buffer đọc (256 bytes) cho UART0 mà không làm đổi Baudrate hiện tại
+    uart_driver_install(UART_NUM_0, 256, 0, 0, NULL, 0);
+
+    ESP_LOGI(TAG, "Mạch Thu (RX) đã sẵn sàng. Đang chờ lệnh 'Z' để đi ngủ...");
+
+    // Vòng lặp chính để lắng nghe tín hiệu
+    while (1) {
+        uint8_t incomingByte = 0;
+        
+        // Đọc không chờ (timeout = 0) để không block luồng in dữ liệu CSI
+        int len = uart_read_bytes(UART_NUM_0, &incomingByte, 1, 0);
+        
+        if (len > 0 && incomingByte == 'Z') {
+            ESP_LOGI(TAG, "NHẬN LỆNH Z: Mạch Thu (RX) đang đi vào Deep Sleep!");
+            
+            // Bắn phản hồi về cho Jetson Nano
+            const char* ack_msg = "SLEEP_ACK\n";
+            uart_write_bytes(UART_NUM_0, ack_msg, strlen(ack_msg));
+            
+            vTaskDelay(100 / portTICK_PERIOD_MS); // Chờ 100ms để in nốt log
+            
+            esp_wifi_stop(); // Cắt kết nối Wi-Fi an toàn
+            esp_deep_sleep_start(); // Ngắt điện hoàn toàn, đi ngủ sâu!
+        }
+
+        // Nghỉ 50ms để nhường CPU xử lý các gói tin CSI đến liên tục
+        vTaskDelay(50 / portTICK_PERIOD_MS);
+    }
 }
